@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>디지털 윤리 · 나의 디지털 매너 점검</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0F1126;
+    --device:#12142A;
+    --card:#1B1E3D;
+    --card-alt:#232752;
+    --line: rgba(255,255,255,0.08);
+    --text:#F3F1F7;
+    --text-dim:#9EA1C4;
+    --alert:#FF6B6B;
+    --alert-dim: rgba(255,107,107,0.16);
+    --safe:#5EEAD4;
+    --safe-dim: rgba(94,234,212,0.16);
+    --warm:#FFD166;
+    --warm-dim: rgba(255,209,102,0.16);
+    --purple:#9B8CFF;
+    --purple-dim: rgba(155,140,255,0.16);
+    --radius: 20px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{margin:0; padding:0; height:100%;}
+  body{
+    background: radial-gradient(1200px 800px at 50% -10%, #1a1d3d 0%, var(--bg) 55%);
+    color:var(--text);
+    font-family:'Noto Sans KR', sans-serif;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    min-height:100vh;
+    padding: 32px 16px;
+  }
+  .mono{ font-family:'JetBrains Mono', monospace; letter-spacing:0.02em; }
+
+  /* ===== Device shell ===== */
+  .device{
+    width:100%;
+    max-width:412px;
+    background:var(--device);
+    border-radius:44px;
+    border: 9px solid #05061a;
+    box-shadow: 0 40px 90px -30px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.04);
+    position:relative;
+    overflow:hidden;
+    height:850px;
+    max-height:88vh;
+    display:flex;
+    flex-direction:column;
+  }
+  .notch{
+    position:absolute;
+    top:9px; left:50%; transform:translateX(-50%);
+    width:120px; height:22px;
+    background:#05061a;
+    border-radius:0 0 16px 16px;
+    z-index:30;
+  }
+  .status-bar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 14px 26px 6px;
+    font-size:13px; font-weight:600;
+    color:var(--text);
+    flex-shrink:0;
+    position:relative; z-index:20;
+  }
+  .status-bar .icons{ display:flex; gap:6px; align-items:center; opacity:0.9; }
+
+  .app-topbar{
+    padding: 6px 20px 14px;
+    flex-shrink:0;
+    border-bottom:1px solid var(--line);
+  }
+  .app-topbar h1{
+    margin:0; font-size:17px; font-weight:800; letter-spacing:-0.01em;
+  }
+  .app-topbar p{
+    margin:2px 0 0; font-size:11.5px; color:var(--text-dim);
+  }
+
+  .scroll-area{
+    flex:1;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    padding: 20px 18px 100px;
+    scroll-behavior:smooth;
+  }
+  .scroll-area::-webkit-scrollbar{ width:4px; }
+  .scroll-area::-webkit-scrollbar-thumb{ background: rgba(255,255,255,0.12); border-radius:4px; }
+
+  section{ scroll-margin-top: 10px; margin-bottom:38px; }
+  section:last-child{ margin-bottom: 6px; }
+
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:6px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px; text-transform:uppercase; letter-spacing:0.12em;
+    color:var(--purple);
+    background:var(--purple-dim);
+    padding:4px 9px; border-radius:20px;
+    margin-bottom:10px;
+  }
+  h2.section-title{
+    font-size:20px; font-weight:800; margin:0 0 6px; letter-spacing:-0.01em;
+  }
+  .section-desc{
+    font-size:13px; color:var(--text-dim); line-height:1.55; margin:0 0 16px;
+  }
+
+  /* ===== Hero chat mockup ===== */
+  .chat-thread{ display:flex; flex-direction:column; gap:8px; margin-bottom:6px; }
+  .bubble{
+    max-width:82%;
+    padding:10px 14px;
+    border-radius:16px;
+    font-size:13.5px;
+    line-height:1.5;
+    opacity:0;
+    transform:translateY(8px);
+    animation: rise 0.5s ease forwards;
+  }
+  .bubble.them{ background:var(--card-alt); align-self:flex-start; border-bottom-left-radius:4px; }
+  .bubble.me{ background:var(--purple); color:#151329; align-self:flex-end; border-bottom-right-radius:4px; font-weight:600; }
+  .bubble.system{
+    align-self:center; background:transparent; color:var(--text-dim);
+    font-family:'JetBrains Mono', monospace; font-size:10.5px; padding:2px 0;
+  }
+  @keyframes rise{ to{ opacity:1; transform:translateY(0); } }
+  .typing{
+    align-self:flex-start; display:flex; gap:3px; padding:12px 14px;
+    background:var(--card-alt); border-radius:16px; border-bottom-left-radius:4px;
+    width:fit-content;
+  }
+  .typing span{ width:5px; height:5px; border-radius:50%; background:var(--text-dim); animation:blink 1.2s infinite; }
+  .typing span:nth-child(2){ animation-delay:0.15s; }
+  .typing span:nth-child(3){ animation-delay:0.3s; }
+  @keyframes blink{ 0%,100%{opacity:0.25;} 50%{opacity:1;} }
+
+  .definition-card{
+    margin-top:14px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px;
+  }
+  .definition-card b{ color:var(--warm); }
+
+  /* ===== Generic cards / grid ===== */
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:14px;
+  }
+  .stat-banner{
+    display:flex; gap:10px;
+  }
+  .stat-banner .card{ flex:1; text-align:center; }
+  .stat-banner .num{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:26px; line-height:1; }
+  .stat-banner .label{ font-size:11px; color:var(--text-dim); margin-top:6px; }
+  .stat-banner .card.youth .num{ color:var(--alert); }
+  .stat-banner .card.adult .num{ color:var(--safe); }
+
+  .year-toggle{
+    display:flex; gap:6px; margin:16px 0 10px;
+  }
+  .year-toggle button{
+    flex:1; padding:7px 0; border-radius:10px; border:1px solid var(--line);
+    background:transparent; color:var(--text-dim); font-family:'JetBrains Mono',monospace;
+    font-size:12px; font-weight:600; cursor:pointer; transition:all .2s;
+  }
+  .year-toggle button.active{ background:var(--purple); color:#151329; border-color:var(--purple); }
+
+  .bar-row{ margin-bottom:12px; }
+  .bar-row .bar-label{ display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px; color:var(--text-dim); }
+  .bar-track{ height:8px; background:rgba(255,255,255,0.06); border-radius:6px; overflow:hidden; display:flex; gap:2px; }
+  .bar-fill{ height:100%; border-radius:6px; transition:width .6s cubic-bezier(.4,0,.2,1); }
+  .bar-fill.youth{ background:var(--alert); }
+  .bar-fill.adult{ background:var(--safe); }
+  .dual-bar{ display:flex; flex-direction:column; gap:4px; }
+
+  .rank-row{
+    display:flex; align-items:center; gap:10px; padding:9px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .rank-row:last-child{ border-bottom:none; }
+  .rank-badge{
+    width:24px; height:24px; border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700;
+    background:var(--card-alt); color:var(--warm);
+  }
+  .rank-row .rank-text{ flex:1; font-size:12.5px; }
+  .rank-row .rank-pct{ font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; }
+
+  /* ===== Type flip cards ===== */
+  .type-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .flip-card{ perspective:1000px; height:128px; }
+  .flip-inner{
+    position:relative; width:100%; height:100%;
+    transition:transform .5s; transform-style:preserve-3d; cursor:pointer;
+  }
+  .flip-card.flipped .flip-inner{ transform:rotateY(180deg); }
+  .flip-face{
+    position:absolute; inset:0; backface-visibility:hidden;
+    border-radius:14px; padding:12px; display:flex; flex-direction:column;
+    justify-content:center; gap:6px; border:1px solid var(--line);
+  }
+  .flip-face.front{ background:var(--card); }
+  .flip-face.back{ background:var(--card-alt); transform:rotateY(180deg); }
+  .flip-face .icon{ width:26px; height:26px; color:var(--purple); }
+  .flip-face .ftitle{ font-size:12px; font-weight:700; line-height:1.3; }
+  .flip-face .fdesc{ font-size:10.5px; color:var(--text-dim); line-height:1.4; }
+  .flip-face .tag{ font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-dim); }
+  .flip-face.back .ftitle{ color:var(--warm); font-size:13.5px; }
+
+  /* ===== Matching game ===== */
+  .match-wrap{ display:flex; gap:10px; }
+  .match-col{ flex:1; display:flex; flex-direction:column; gap:8px; }
+  .match-item{
+    background:var(--card); border:1.5px solid var(--line); border-radius:12px;
+    padding:10px 10px; font-size:11.5px; line-height:1.35; cursor:pointer;
+    transition:all .2s; user-select:none;
+  }
+  .match-item.selected{ border-color:var(--purple); background:var(--purple-dim); }
+  .match-item.correct{ border-color:var(--safe); background:var(--safe-dim); color:var(--safe); cursor:default; opacity:0.85; }
+  .match-item.wrong{ animation:shake .3s; border-color:var(--alert); }
+  @keyframes shake{ 25%{transform:translateX(-4px);} 75%{transform:translateX(4px);} }
+  .match-col.right .match-item{ font-weight:700; text-align:center; display:flex; align-items:center; justify-content:center; }
+  .score-pill{
+    display:inline-flex; align-items:center; gap:6px;
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--warm);
+    background:var(--warm-dim); padding:4px 10px; border-radius:20px; margin-bottom:10px;
+  }
+
+  /* ===== Case quiz ===== */
+  .case-card{ margin-bottom:14px; }
+  .case-card .scenario{
+    background:var(--card-alt); border-radius:14px; padding:12px; margin-bottom:10px;
+    font-size:12.5px; line-height:1.5;
+  }
+  .case-card .scenario .who{ font-size:10px; color:var(--text-dim); font-family:'JetBrains Mono',monospace; margin-bottom:4px; }
+  .choice-grid{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .choice-btn{
+    padding:8px 6px; font-size:11px; border-radius:10px; border:1px solid var(--line);
+    background:var(--card); color:var(--text); cursor:pointer; transition:all .15s;
+  }
+  .choice-btn:disabled{ cursor:default; }
+  .choice-btn.right{ background:var(--safe-dim); border-color:var(--safe); color:var(--safe); }
+  .choice-btn.wrong{ background:var(--alert-dim); border-color:var(--alert); color:var(--alert); }
+  .explain{
+    font-size:11px; color:var(--text-dim); margin-top:8px; line-height:1.5;
+    border-left:2px solid var(--purple); padding-left:8px; display:none;
+  }
+  .explain.show{ display:block; }
+
+  /* ===== Pledge ===== */
+  .pledge-grid{ display:flex; flex-direction:column; gap:8px; }
+  .pledge-item{
+    display:flex; align-items:center; gap:12px;
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:12px; cursor:pointer; transition:all .2s;
+  }
+  .pledge-item.signed{ border-color:var(--safe); background:var(--safe-dim); }
+  .pledge-check{
+    width:22px; height:22px; border-radius:50%; border:1.5px solid var(--text-dim);
+    flex-shrink:0; display:flex; align-items:center; justify-content:center;
+    font-size:12px; color:transparent; transition:all .2s;
+  }
+  .pledge-item.signed .pledge-check{ border-color:var(--safe); background:var(--safe); color:#0F1126; }
+  .pledge-item .ptext b{ font-size:12.5px; display:block; margin-bottom:2px; }
+  .pledge-item .ptext span{ font-size:11px; color:var(--text-dim); line-height:1.4; }
+
+  .pledge-summary{
+    text-align:center; margin-top:14px; font-size:12px; color:var(--text-dim);
+    font-family:'JetBrains Mono',monospace;
+  }
+  .pledge-summary b{ color:var(--warm); }
+
+  /* ===== resources ===== */
+  .res-link{
+    display:flex; align-items:center; gap:10px;
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:11px 12px; margin-bottom:8px; text-decoration:none; color:var(--text);
+    font-size:12px;
+  }
+  .res-link .dur{ margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--text-dim); }
+  .res-link svg{ width:16px; height:16px; color:var(--purple); flex-shrink:0; }
+
+  /* ===== bottom nav ===== */
+  .bottom-nav{
+    position:absolute; bottom:0; left:0; right:0;
+    background: rgba(18,20,42,0.9);
+    backdrop-filter: blur(14px);
+    border-top:1px solid var(--line);
+    display:flex; padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+    z-index:25;
+  }
+  .nav-btn{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+    background:none; border:none; color:var(--text-dim); font-size:10px;
+    font-family:'Noto Sans KR'; cursor:pointer; padding:4px 0; border-radius:10px;
+    transition:color .2s;
+  }
+  .nav-btn svg{ width:20px; height:20px; }
+  .nav-btn.active{ color:var(--warm); }
+
+  /* icon default */
+  svg.i{ stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+
+  @media (max-width:640px){
+    body{ padding:0; align-items:stretch; }
+    .device{
+      max-width:100%; height:100vh; max-height:none; border-radius:0; border:none;
+    }
+    .notch{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="device">
+  <div class="notch"></div>
+  <div class="status-bar">
+    <span class="mono">9:41</span>
+    <div class="icons">
+      <svg width="16" height="11" viewBox="0 0 16 11"><rect x="0" y="6" width="3" height="5" fill="currentColor" rx="0.5"/><rect x="4.5" y="4" width="3" height="7" fill="currentColor" rx="0.5"/><rect x="9" y="2" width="3" height="9" fill="currentColor" rx="0.5"/><rect x="13.5" y="0" width="2.5" height="11" fill="currentColor" opacity="0.3" rx="0.5"/></svg>
+      <svg width="20" height="11" viewBox="0 0 20 11"><rect x="0.5" y="0.5" width="17" height="10" rx="2.5" stroke="currentColor" fill="none"/><rect x="2" y="2" width="14" height="7" rx="1.2" fill="currentColor"/><rect x="18" y="3.5" width="1.5" height="4" fill="currentColor" rx="0.5"/></svg>
+    </div>
+  </div>
+
+  <div class="app-topbar">
+    <h1>디지털 윤리 다이어리</h1>
+    <p>사이버폭력을 이해하고, 건강한 디지털 습관을 만들어요</p>
+  </div>
+
+  <div class="scroll-area" id="scrollArea">
+
+    <!-- HERO / 홈 -->
+    <section id="sec-home">
+      <div class="eyebrow">DIGITAL ETHICS</div>
+      <h2 class="section-title">디지털 윤리란 무엇일까요?</h2>
+      <div class="chat-thread" id="heroChat"></div>
+      <div class="definition-card">
+        디지털 윤리는 디지털 기술을 쓸 때 <b>자신의 감정을 조절</b>하고 <b>타인을 존중</b>하며 <b>상대방을 배려</b>하여 긍정적인 사회관계를 만드는 기본 소양이에요. 건전한 관계를 맺고 유익한 정보를 나누려면, 화면 너머에도 사람이 있다는 걸 잊지 않아야 해요.
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section id="sec-stats">
+      <div class="eyebrow">2025 실태조사</div>
+      <h2 class="section-title">사이버폭력, 얼마나 겪고 있을까?</h2>
+      <p class="section-desc">한국지능정보사회진흥원의 최근 3년 조사 결과예요. 연도를 눌러 변화를 비교해보세요.</p>
+
+      <div class="stat-banner">
+        <div class="card youth"><div class="num">42.3%</div><div class="label">청소년 · 2025년<br>피해·가해 경험</div></div>
+        <div class="card adult"><div class="num">15.8%</div><div class="label">성인 · 2025년<br>피해·가해 경험</div></div>
+      </div>
+
+      <div class="year-toggle" id="yearToggle">
+        <button data-year="2025" class="active">2025</button>
+        <button data-year="2024">2024</button>
+        <button data-year="2023">2023</button>
+      </div>
+
+      <div id="barChart"></div>
+
+      <div class="card" style="margin-top:16px;">
+        <p class="section-desc" style="margin-bottom:8px;"><b style="color:var(--text)">가해 이유 1위는 "보복하려고"</b> — 청소년·성인 모두 공통이에요.</p>
+        <div style="display:flex; gap:12px;">
+          <div style="flex:1;">
+            <div class="mono" style="font-size:10px; color:var(--alert); margin-bottom:4px;">청소년</div>
+            <div class="rank-row"><div class="rank-badge">1</div><div class="rank-text">보복하려고</div><div class="rank-pct">36.5%</div></div>
+            <div class="rank-row"><div class="rank-badge">2</div><div class="rank-text">특별한 이유 없이</div><div class="rank-pct">24.4%</div></div>
+            <div class="rank-row"><div class="rank-badge">3</div><div class="rank-text">싫거나 화가 나서</div><div class="rank-pct">23.2%</div></div>
+          </div>
+          <div style="flex:1;">
+            <div class="mono" style="font-size:10px; color:var(--safe); margin-bottom:4px;">성인</div>
+            <div class="rank-row"><div class="rank-badge">1</div><div class="rank-text">보복하려고</div><div class="rank-pct">40.6%</div></div>
+            <div class="rank-row"><div class="rank-badge">2</div><div class="rank-text">싫거나 화가 나서</div><div class="rank-pct">34.9%</div></div>
+            <div class="rank-row"><div class="rank-badge">3</div><div class="rank-text">의견이 달라서</div><div class="rank-pct">27.8%</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TYPES -->
+    <section id="sec-types">
+      <div class="eyebrow">TYPE 01–06</div>
+      <h2 class="section-title">사이버폭력 6가지 유형</h2>
+      <p class="section-desc">카드를 눌러 유형 이름을 확인해보세요.</p>
+      <div class="type-grid" id="typeGrid"></div>
+    </section>
+
+    <!-- MATCHING -->
+    <section id="sec-match">
+      <div class="eyebrow">QUIZ</div>
+      <h2 class="section-title">행동과 유형 연결하기</h2>
+      <p class="section-desc">왼쪽 설명을 먼저 누르고, 맞는 유형을 오른쪽에서 선택하세요.</p>
+      <div class="score-pill">✓ <span id="matchScore">0</span> / 6 연결 완료</div>
+      <div class="match-wrap">
+        <div class="match-col" id="matchLeft"></div>
+        <div class="match-col right" id="matchRight"></div>
+      </div>
+    </section>
+
+    <!-- CASES -->
+    <section id="sec-cases">
+      <div class="eyebrow">시나리오</div>
+      <h2 class="section-title">이런 상황, 어떤 유형일까요?</h2>
+      <p class="section-desc">실제 채팅·상황을 보고 사이버폭력 유형을 골라보세요.</p>
+      <div id="caseList"></div>
+    </section>
+
+    <!-- PLEDGE -->
+    <section id="sec-pledge">
+      <div class="eyebrow">MY PROMISE</div>
+      <h2 class="section-title">폭력 없는 사이버 공간을 위한 약속</h2>
+      <p class="section-desc">지킬 수 있는 약속에 눌러 서명해보세요.</p>
+      <div class="pledge-grid" id="pledgeGrid"></div>
+      <div class="pledge-summary"><b id="pledgeCount">0</b> / 6개 약속에 서명했어요</div>
+    </section>
+
+    <!-- RESOURCES -->
+    <section id="sec-res">
+      <div class="eyebrow">더 알아보기</div>
+      <h2 class="section-title">참고 영상 & 체험하기</h2>
+      <a class="res-link" href="https://youtu.be/zyAoHpkkFcY" target="_blank" rel="noopener">
+        <svg class="i" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        알쓸범잡2 · 사이버불링 <span class="dur">13:07</span>
+      </a>
+      <a class="res-link" href="https://youtu.be/XDNYHOqgQb4" target="_blank" rel="noopener">
+        <svg class="i" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        디지털 시민교육 · 사이버폭력 <span class="dur">3:40</span>
+      </a>
+      <a class="res-link" href="https://youtu.be/htQGrY19pOk" target="_blank" rel="noopener">
+        <svg class="i" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        사이버 폭력 예방 동화 · 피노키오 <span class="dur">2:38</span>
+      </a>
+      <a class="res-link" href="https://youtu.be/1EV9U5kqpB4" target="_blank" rel="noopener">
+        <svg class="i" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        '저격 글'로 시작된 사이버 학폭 <span class="dur">3:00</span>
+      </a>
+      <a class="res-link" href="http://dccainse.kr" target="_blank" rel="noopener">
+        <svg class="i" viewBox="0 0 24 24"><path d="M12 3l9 4-9 4-9-4 9-4z"/><path d="M3 11l9 4 9-4"/><path d="M3 15l9 4 9-4"/></svg>
+        디지털시민법정 체험하기 <span class="dur">웹사이트</span>
+      </a>
+    </section>
+
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn active" data-target="sec-home">
+      <svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/></svg>
+      홈
+    </button>
+    <button class="nav-btn" data-target="sec-types">
+      <svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg>
+      유형
+    </button>
+    <button class="nav-btn" data-target="sec-match">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.6-1.4c0 1.7-2.6 2-2.6 3.9"/><circle cx="12" cy="16" r=".6" fill="currentColor" stroke="none"/></svg>
+      퀴즈
+    </button>
+    <button class="nav-btn" data-target="sec-pledge">
+      <svg class="i" viewBox="0 0 24 24"><path d="M20.8 8.6a4.6 4.6 0 0 0-7.8-3.3L12 6.3l-1-1a4.6 4.6 0 0 0-7.8 4.9c.3.7.8 1.4 1.4 2l7.4 6.9 7.4-6.9c.8-.8 1.3-1.7 1.4-2.6z"/></svg>
+      약속
+    </button>
+  </div>
+</div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const TYPES = [
+  { key:'defame', name:'사이버 명예훼손', short:'사실이든 아니든 명예를 훼손', desc:'사실 여부와 관계없이 특정 사람·기관의 명예를 훼손하는 글이나 사진을 공개하는 행위', icon:`<path d="M4 4h16v12H8l-4 4V4z"/>` },
+  { key:'stalk', name:'사이버 스토킹', short:'반복되는 불안한 메시지', desc:'문자·메일·SNS 등으로 불안감과 공포감을 주는 메시지를 반복해서 보내는 행위', icon:`<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>` },
+  { key:'sex', name:'사이버 성폭력', short:'원치 않는 성적인 요구', desc:'허락 없이 성적인 내용 전달·성적 대화 요청·성 관련 개인정보 게시 등으로 불쾌감·위협감을 주는 행위', icon:`<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/>` },
+  { key:'leak', name:'개인정보 유출', short:'동의 없이 정보 퍼뜨리기', desc:'타인의 이름·전화번호·주소 같은 개인정보를 디지털 공간에 유포시키는 행위', icon:`<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10h8M8 14h5"/>` },
+  { key:'verbal', name:'사이버 언어폭력', short:'욕설과 인신공격', desc:'게시판·SNS·문자 등으로 욕설, 인신공격성 발언 등을 하는 행위', icon:`<path d="M4 5h16v10H9l-5 4V5z"/><path d="M8 9h8"/>` },
+  { key:'bully', name:'사이버 불링', short:'단체로 몰아넣는 괴롭힘', desc:'SNS·전화·문자·메신저 등을 이용한 집단 괴롭힘', icon:`<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 20c0-3 2.5-5 5-5s5 2 5 5"/><path d="M11 20c0-3 2.5-5 5-5s5 2 5 5"/>` },
+];
+
+const CASES = [
+  { who:'① SNS 게시', text:'친한 친구랑 찍은 사진이니까, 물어보지 않고 올려도 괜찮겠지?', answer:'leak', explain:'본인 동의 없이 사진을 올리는 건 개인정보 유출에 해당해요. 아무리 친해도 공개 전엔 꼭 물어봐요.' },
+  { who:'② 채팅', text:'"야 이 @#$!아" "그만 @#!~$!@" — 싫어하는 친구에게 욕이 담긴 메시지를 보내도 되겠지?', answer:'verbal', explain:'욕설과 인신공격성 발언은 사이버 언어폭력이에요. 싫은 감정도 예의를 갖춰 표현해요.' },
+  { who:'③ 메타버스', text:'"옷 좀 벗어볼래?" 메타버스는 가상 공간이니까, 무례한 요구지만 들어줘야겠지?', answer:'sex', explain:'가상 공간이라도 성적인 요구는 사이버 성폭력이에요. 캐릭터 너머엔 실제 사람이 있어요.' },
+  { who:'④ 게임 채팅', text:'"게임도 못하는 게!" 게임에 져서 속상한데, 채팅에 욕을 보내도 상관없겠지?', answer:'verbal', explain:'화가 나도 욕설을 쓰면 사이버 언어폭력이 돼요. 감정 조절이 디지털 윤리의 시작이에요.' },
+  { who:'⑤ 메시지', text:'"선배~ 뭐하세요? 지금 어디예요?" 좋아하는 선배가 연락이 부담스럽다는데, 계속 연락해도 되겠지?', answer:'stalk', explain:'상대가 부담을 표현했는데도 반복 연락하면 사이버 스토킹이에요. "그만"이라는 말은 존중해야 해요.' },
+  { who:'⑥ 익명 게시판', text:'"SNS 스타의 실체를 고발합니다" 익명 게시판에 인플루언서에 대한 거짓 소문을 써서 올려도 될까?', answer:'defame', explain:'사실이 아닌 내용으로 명예를 훼손하면 사이버 명예훼손이에요. 익명이라도 책임은 남아요.' },
+];
+
+const PLEDGES = [
+  { title:'보내기 전 다시 읽기', desc:'메시지를 보내기 전, 받는 사람 입장에서 한 번 더 생각해요.' },
+  { title:'허락 없이 올리지 않기', desc:'사진과 개인정보는 상대방의 동의를 먼저 구해요.' },
+  { title:'사실만 이야기하기', desc:'확인되지 않은 소문이나 거짓 글을 퍼뜨리지 않아요.' },
+  { title:'외면하지 않고 알리기', desc:'사이버폭력을 목격하면 침묵하지 않고 어른에게 알려요.' },
+  { title:'다름을 존중하기', desc:'나와 다른 의견도 예의를 갖춰 받아들여요.' },
+  { title:'혼자 참지 않기', desc:'힘든 일이 있을 땐 혼자 견디지 말고 도움을 요청해요.' },
+];
+
+const STATS = {
+  2025:{ youth:{victim:23.3, offender:4.9, both:14.2, witness:7.7}, adult:{victim:8.6, offender:3.8, both:3.4, witness:7.3} },
+  2024:{ youth:{victim:20.3, offender:5.7, both:16.7, witness:8.0}, adult:{victim:8.6, offender:3.3, both:1.6, witness:6.7} },
+  2023:{ youth:{victim:21.6, offender:4.0, both:15.3, witness:7.8}, adult:{victim:5.8, offender:0.8, both:1.4, witness:4.8} },
+};
+const LABELS = { victim:'피해만 경험', offender:'가해만 경험', both:'피해·가해 모두', witness:'목격만' };
+
+/* ---------------- HERO CHAT ---------------- */
+const heroChat = document.getElementById('heroChat');
+const chatScript = [
+  { side:'them', text:'저기 방금 올린 사진... 나한테 물어보지도 않고?' },
+  { side:'me', text:'앗 미안, 그냥 재밌어서 바로 올렸어 ㅠㅠ' },
+  { side:'system', text:'디지털 공간에서도 상대에 대한 배려가 먼저예요' },
+];
+let delay = 300;
+chatScript.forEach((msg, i) => {
+  setTimeout(() => {
+    if(msg.side !== 'system'){
+      const typing = document.createElement('div');
+      typing.className = 'typing';
+      typing.innerHTML = '<span></span><span></span><span></span>';
+      heroChat.appendChild(typing);
+      setTimeout(() => {
+        typing.remove();
+        const b = document.createElement('div');
+        b.className = 'bubble ' + msg.side;
+        b.textContent = msg.text;
+        heroChat.appendChild(b);
+      }, 650);
+    } else {
+      const b = document.createElement('div');
+      b.className = 'bubble system';
+      b.textContent = msg.text;
+      heroChat.appendChild(b);
+    }
+  }, delay);
+  delay += 950;
+});
+
+/* ---------------- BAR CHART ---------------- */
+function renderBars(year){
+  const d = STATS[year];
+  const keys = ['victim','offender','both','witness'];
+  const wrap = document.getElementById('barChart');
+  wrap.innerHTML = keys.map(k => `
+    <div class="bar-row">
+      <div class="bar-label"><span>${LABELS[k]}</span></div>
+      <div class="dual-bar">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="mono" style="width:32px; font-size:10px; color:var(--alert);">청소년</span>
+          <div class="bar-track" style="flex:1;"><div class="bar-fill youth" style="width:${d.youth[k]*2}%"></div></div>
+          <span class="mono" style="width:34px; font-size:11px; text-align:right;">${d.youth[k]}%</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="mono" style="width:32px; font-size:10px; color:var(--safe);">성인</span>
+          <div class="bar-track" style="flex:1;"><div class="bar-fill adult" style="width:${d.adult[k]*2}%"></div></div>
+          <span class="mono" style="width:34px; font-size:11px; text-align:right;">${d.adult[k]}%</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+renderBars('2025');
+document.getElementById('yearToggle').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  document.querySelectorAll('#yearToggle button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderBars(btn.dataset.year);
+});
+
+/* ---------------- TYPE FLIP CARDS ---------------- */
+const typeGrid = document.getElementById('typeGrid');
+TYPES.forEach(t => {
+  const card = document.createElement('div');
+  card.className = 'flip-card';
+  card.innerHTML = `
+    <div class="flip-inner">
+      <div class="flip-face front">
+        <svg class="i icon" viewBox="0 0 24 24">${t.icon}</svg>
+        <div class="fdesc">${t.short}</div>
+        <div class="tag">눌러서 정답 보기 →</div>
+      </div>
+      <div class="flip-face back">
+        <div class="ftitle">${t.name}</div>
+        <div class="fdesc">${t.desc}</div>
+      </div>
+    </div>
+  `;
+  card.addEventListener('click', () => card.classList.toggle('flipped'));
+  typeGrid.appendChild(card);
+});
+
+/* ---------------- MATCHING GAME ---------------- */
+const matchData = [
+  { id:'m1', desc:'원치 않는 문자·사진·영상 반복 전송', type:'stalk' },
+  { id:'m2', desc:'동의 없이 타인의 개인정보 유출', type:'leak' },
+  { id:'m3', desc:'성적 묘사·성적 비하 내용 업로드', type:'sex' },
+  { id:'m4', desc:'욕설·비하·거짓 비방글 유포', type:'verbal' },
+  { id:'m5', desc:'사실 또는 거짓말로 인격 훼손', type:'defame' },
+  { id:'m6', desc:'SNS·전화·메신저로 집단 괴롭힘', type:'bully' },
+];
+const shuffledTypes = [...TYPES].sort(() => Math.random() - 0.5);
+
+const matchLeft = document.getElementById('matchLeft');
+const matchRight = document.getElementById('matchRight');
+matchData.sort(() => Math.random() - 0.5).forEach(m => {
+  const el = document.createElement('div');
+  el.className = 'match-item';
+  el.dataset.id = m.id;
+  el.dataset.type = m.type;
+  el.textContent = m.desc;
+  matchLeft.appendChild(el);
+});
+shuffledTypes.forEach(t => {
+  const el = document.createElement('div');
+  el.className = 'match-item';
+  el.dataset.type = t.key;
+  el.textContent = t.name;
+  matchRight.appendChild(el);
+});
+
+let selectedLeft = null;
+let matchedCount = 0;
+matchLeft.addEventListener('click', e => {
+  const item = e.target.closest('.match-item');
+  if(!item || item.classList.contains('correct')) return;
+  matchLeft.querySelectorAll('.match-item').forEach(i => i.classList.remove('selected'));
+  item.classList.add('selected');
+  selectedLeft = item;
+});
+matchRight.addEventListener('click', e => {
+  const item = e.target.closest('.match-item');
+  if(!item || item.classList.contains('correct') || !selectedLeft) return;
+  if(item.dataset.type === selectedLeft.dataset.type){
+    item.classList.add('correct');
+    selectedLeft.classList.add('correct');
+    selectedLeft.classList.remove('selected');
+    selectedLeft = null;
+    matchedCount++;
+    document.getElementById('matchScore').textContent = matchedCount;
+  } else {
+    item.classList.add('wrong');
+    selectedLeft.classList.add('wrong');
+    setTimeout(() => {
+      item.classList.remove('wrong');
+      selectedLeft.classList.remove('wrong', 'selected');
+      selectedLeft = null;
+    }, 300);
+  }
+});
+
+/* ---------------- CASE QUIZ ---------------- */
+const caseList = document.getElementById('caseList');
+CASES.forEach((c, idx) => {
+  const card = document.createElement('div');
+  card.className = 'card case-card';
+  card.innerHTML = `
+    <div class="scenario"><div class="who">${c.who}</div>${c.text}</div>
+    <div class="choice-grid">
+      ${TYPES.map(t => `<button class="choice-btn" data-key="${t.key}">${t.name}</button>`).join('')}
+    </div>
+    <div class="explain">${c.explain}</div>
+  `;
+  const explainEl = card.querySelector('.explain');
+  card.querySelectorAll('.choice-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const correctKey = c.answer;
+      card.querySelectorAll('.choice-btn').forEach(b => {
+        b.disabled = true;
+        if(b.dataset.key === correctKey) b.classList.add('right');
+      });
+      if(btn.dataset.key !== correctKey) btn.classList.add('wrong');
+      explainEl.classList.add('show');
+    });
+  });
+  caseList.appendChild(card);
+});
+
+/* ---------------- PLEDGE ---------------- */
+const pledgeGrid = document.getElementById('pledgeGrid');
+PLEDGES.forEach((p, i) => {
+  const el = document.createElement('div');
+  el.className = 'pledge-item';
+  el.innerHTML = `<div class="pledge-check">✓</div><div class="ptext"><b>${p.title}</b><span>${p.desc}</span></div>`;
+  el.addEventListener('click', () => {
+    el.classList.toggle('signed');
+    const count = document.querySelectorAll('.pledge-item.signed').length;
+    document.getElementById('pledgeCount').textContent = count;
+  });
+  pledgeGrid.appendChild(el);
+});
+
+/* ---------------- BOTTOM NAV ---------------- */
+const navBtns = document.querySelectorAll('.nav-btn');
+const scrollArea = document.getElementById('scrollArea');
+navBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.getElementById(btn.dataset.target).scrollIntoView({ behavior:'smooth', block:'start' });
+  });
+});
+const sectionMap = { 'sec-home':'sec-home', 'sec-stats':'sec-types', 'sec-types':'sec-types', 'sec-match':'sec-match', 'sec-cases':'sec-match', 'sec-pledge':'sec-pledge', 'sec-res':'sec-pledge' };
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      const target = sectionMap[entry.target.id];
+      navBtns.forEach(b => b.classList.toggle('active', b.dataset.target === target));
+    }
+  });
+}, { root: scrollArea, threshold: 0.4 });
+document.querySelectorAll('section').forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
